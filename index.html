@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Modelo App do Bar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #f3f4f6;
+        --bg-soft: #ffffff;
+        --ink: #17130c;
+        --ink-2: #5c564a;
+        --line: #e2ded4;
+        --amber: #e8930c;
+        --amber-deep: #b96f04;
+        --amber-soft: #fdf0da;
+        --green: #1d9e5f;
+        --green-soft: #e2f5ea;
+        --red: #d93a3a;
+        --red-soft: #fdeaea;
+        --phone-bg: #12100d;
+        --phone-panel: #1c1915;
+        --phone-panel-2: #26221c;
+        --phone-line: #35301f;
+        --phone-ink: #f5f1e8;
+        --phone-ink-2: #a89f8d;
+        --shadow: 0 24px 60px rgba(23, 19, 12, .18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c0a08;
+          --bg-soft: #171410;
+          --ink: #f5f1e8;
+          --ink-2: #a89f8d;
+          --line: #2c2822;
+          --amber-soft: #2e2110;
+          --green-soft: #123325;
+          --red-soft: #381616;
+          --shadow: 0 24px 60px rgba(0, 0, 0, .55);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Manrope", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      input, select, textarea { font-family: inherit; }
+      .num { font-variant-numeric: tabular-nums; }
+
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 40px; }
+
+
+      .stage { display: flex; justify-content: center; margin-top: 6px; }
+
+
+      .phone-col { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+      .app-switch {
+        display: grid; grid-template-columns: 1fr 1fr;
+        background: var(--bg-soft); border: 1px solid var(--line);
+        border-radius: 999px; padding: 5px; width: 100%; max-width: 400px;
+        box-shadow: var(--shadow);
+      }
+      .app-switch button {
+        position: relative;
+        border: 0; background: transparent; color: var(--ink-2);
+        border-radius: 999px; padding: 12px 10px; min-height: 52px;
+        font-size: 15px; font-weight: 800;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        transition: background .2s, color .2s;
+      }
+      .app-switch button.on { background: var(--ink); color: var(--bg); }
+      @media (prefers-color-scheme: dark) { .app-switch button.on { background: var(--amber); color: #1c1405; } }
+      .app-switch .badge {
+        position: absolute; top: 4px; right: 10px;
+        background: var(--red); color: #fff;
+        font-size: 11px; font-weight: 800; line-height: 1;
+        min-width: 20px; height: 20px; border-radius: 999px;
+        display: grid; place-items: center; padding: 0 5px;
+        animation: pop .3s ease;
+      }
+      .app-switch .badge[hidden] { display: none; }
+      .app-switch .badge.pulse { animation: pulse-badge 1.2s ease infinite; }
+      @keyframes pop { from { transform: scale(.4); } to { transform: scale(1); } }
+      @keyframes pulse-badge { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+      @media (prefers-reduced-motion: reduce) {
+        .app-switch .badge, .app-switch .badge.pulse { animation: none; }
+      }
+
+      /* ---------- Phone ---------- */
+      .phone {
+        width: 100%; max-width: 400px;
+        background: #000;
+        border-radius: 46px;
+        padding: 11px;
+        box-shadow: var(--shadow);
+      }
+      .screen {
+        background: var(--phone-bg);
+        color: var(--phone-ink);
+        border-radius: 36px;
+        overflow: hidden;
+        display: flex; flex-direction: column;
+        height: 740px; max-height: calc(100vh - 40px); min-height: 560px;
+        position: relative;
+      }
+      .statusbar {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 12px 22px 4px; font-size: 12.5px; font-weight: 700; color: var(--phone-ink);
+      }
+      .statusbar .sicons { display: flex; gap: 6px; align-items: center; color: var(--phone-ink); }
+      .notch { width: 96px; height: 22px; background: #000; border-radius: 999px; margin: 0 auto; position: relative; top: -6px; }
+
+      .app-head { padding: 10px 18px 12px; border-bottom: 1px solid var(--phone-line); }
+      .app-head .bar-name { font-family: "Sora", sans-serif; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+      .app-head .bar-name .mark {
+        width: 30px; height: 30px; border-radius: 9px; background: var(--amber);
+        display: grid; place-items: center; color: #1c1405; flex: 0 0 30px;
+      }
+      .app-head .sub { font-size: 12.5px; color: var(--phone-ink-2); margin-top: 5px; display: flex; align-items: center; gap: 6px; }
+      .open-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
+
+      #appRoot { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      .app-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 20px; scrollbar-width: thin; }
+      .app-body::-webkit-scrollbar { width: 4px; }
+      .app-body::-webkit-scrollbar-thumb { background: var(--phone-line); border-radius: 4px; }
+
+      .tabbar {
+        display: grid; border-top: 1px solid var(--phone-line);
+        background: var(--phone-panel);
+        padding: 8px 6px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) * 0);
+      }
+      .tabbar.cols-4 { grid-template-columns: repeat(4, 1fr); }
+      .tabbar.cols-5 { grid-template-columns: repeat(5, 1fr); }
+      .tabbar button {
+        position: relative;
+        background: none; border: 0; color: var(--phone-ink-2);
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        font-size: 10.5px; font-weight: 700; padding: 6px 2px; min-height: 48px;
+        border-radius: 12px;
+      }
+      .tabbar button.on { color: var(--amber); }
+      .tabbar .tb-badge {
+        position: absolute; top: 2px; right: calc(50% - 20px);
+        background: var(--red); color: #fff; font-size: 10px; font-weight: 800;
+        min-width: 17px; height: 17px; border-radius: 999px; display: grid; place-items: center; padding: 0 4px;
+      }
+
+      /* ---------- In-app components ---------- */
+      .sec-title { font-family: "Sora", sans-serif; font-size: 15.5px; font-weight: 700; margin: 4px 0 12px; }
+      .sec-title small { display: block; font-family: "Manrope", sans-serif; font-weight: 500; font-size: 12.5px; color: var(--phone-ink-2); margin-top: 3px; }
+
+      .stat-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; margin-bottom: 16px; }
+      .stat {
+        background: var(--phone-panel); border: 1px solid var(--phone-line);
+        border-radius: 14px; padding: 11px 12px;
+      }
+      .stat .v { font-family: "Sora", sans-serif; font-size: 16.5px; font-weight: 700; }
+      .stat .l { font-size: 11px; color: var(--phone-ink-2); margin-top: 2px; line-height: 1.35; }
+      .stat.hl { background: var(--amber); border-color: var(--amber); color: #1c1405; }
+      .stat.hl .l { color: #5c430a; }
+
+      .card {
+        background: var(--phone-panel); border: 1px solid var(--phone-line);
+        border-radius: 16px; padding: 14px; margin-bottom: 11px;
+      }
+      .card.flash { animation: flash 1.6s ease; }
+      @keyframes flash { 0%, 60% { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber); } 100% { border-color: var(--phone-line); box-shadow: none; } }
+      @media (prefers-reduced-motion: reduce) { .card.flash { animation: none; border-color: var(--amber); } }
+
+      .row-between { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+      .muted { color: var(--phone-ink-2); font-size: 12.5px; line-height: 1.45; }
+      .strong { font-weight: 800; }
+
+      .pill {
+        display: inline-flex; align-items: center; gap: 5px;
+        font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+        background: var(--phone-panel-2); color: var(--phone-ink-2); white-space: nowrap;
+      }
+      .pill.amber { background: #3a2a08; color: #ffc95e; }
+      .pill.green { background: #0f2f1e; color: #5fd598; }
+      .pill.red { background: #3a1414; color: #ff8a8a; }
+      .pill.blue { background: #12283d; color: #7cc0ff; }
+
+      .btn {
+        border: 0; border-radius: 12px; font-weight: 800; font-size: 14px;
+        padding: 11px 16px; min-height: 46px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        background: var(--amber); color: #1c1405; width: 100%;
+      }
+      .btn:active { transform: scale(.985); }
+      .btn.green { background: var(--green); color: #fff; }
+      .btn.whats { background: #25d366; color: #06351b; }
+      .btn.icon-only { width: 46px; padding: 0; flex: 0 0 46px; }
+      a.btn { text-decoration: none; }
+      .btn.ghost { background: var(--phone-panel-2); color: var(--phone-ink); border: 1px solid var(--phone-line); }
+      .btn.small { min-height: 38px; padding: 7px 13px; font-size: 13px; width: auto; }
+      .btn:disabled { opacity: .45; cursor: default; }
+
+      /* order status stepper */
+      .stepper { display: flex; align-items: flex-start; margin: 13px 0 4px; }
+      .stepper .st { flex: 1; text-align: center; position: relative; }
+      .stepper .st::before {
+        content: ""; position: absolute; top: 9px; left: -50%; width: 100%; height: 2.5px;
+        background: var(--phone-line);
+      }
+      .stepper .st:first-child::before { display: none; }
+      .stepper .st .dot {
+        width: 20px; height: 20px; border-radius: 50%; margin: 0 auto;
+        background: var(--phone-panel-2); border: 2px solid var(--phone-line);
+        display: grid; place-items: center; color: transparent; position: relative; z-index: 1;
+      }
+      .stepper .st .lb { font-size: 10.5px; font-weight: 700; color: var(--phone-ink-2); margin-top: 6px; }
+      .stepper .st.done .dot { background: var(--green); border-color: var(--green); color: #fff; }
+      .stepper .st.done::before { background: var(--green); }
+      .stepper .st.done .lb { color: var(--phone-ink); }
+      .stepper .st.now .dot { background: var(--amber); border-color: var(--amber); color: #1c1405; }
+      .stepper .st.now::before { background: var(--green); }
+      .stepper .st.now .lb { color: var(--amber); }
+
+      .order-items { margin: 10px 0 0; padding: 10px 0 0; border-top: 1px dashed var(--phone-line); display: flex; flex-direction: column; gap: 5px; }
+      .order-items .oi { display: flex; justify-content: space-between; font-size: 13px; color: var(--phone-ink-2); }
+      .order-items .oi b { color: var(--phone-ink); font-weight: 700; }
+
+      /* products */
+      .prod { display: flex; gap: 12px; align-items: center; }
+      .prod .tile {
+        width: 48px; height: 48px; border-radius: 13px; flex: 0 0 48px;
+        display: grid; place-items: center; font-family: "Sora", sans-serif; font-weight: 800; font-size: 17px;
+      }
+      .tile.c-cervejas { background: #3a2a08; color: #ffc95e; }
+      .tile.c-porcoes { background: #3a1e08; color: #ffab7a; }
+      .tile.c-drinks { background: #33122b; color: #ff9ad5; }
+      .tile.c-sem { background: #0f2f2a; color: #6fe3c1; }
+      .prod .info { flex: 1; min-width: 0; }
+      .prod .nm { font-weight: 800; font-size: 14.5px; line-height: 1.3; }
+      .prod .pr { color: var(--amber); font-weight: 800; font-size: 14px; margin-top: 2px; }
+      .prod .pr s { color: var(--phone-ink-2); font-weight: 600; font-size: 12px; margin-right: 5px; }
+      .qty-ctl { display: flex; align-items: center; gap: 4px; }
+      .qty-ctl button {
+        width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--phone-line);
+        background: var(--phone-panel-2); color: var(--phone-ink); font-size: 17px; font-weight: 800;
+        display: grid; place-items: center; padding: 0;
+      }
+      .qty-ctl button.plus { background: var(--amber); border-color: var(--amber); color: #1c1405; }
+      .qty-ctl .q { min-width: 22px; text-align: center; font-weight: 800; font-size: 14.5px; }
+
+      .switch {
+        position: relative; width: 48px; height: 28px; flex: 0 0 48px;
+        border-radius: 999px; background: var(--phone-panel-2); border: 1px solid var(--phone-line);
+        padding: 0; min-height: 28px;
+      }
+      .switch::after {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+        border-radius: 50%; background: var(--phone-ink-2); transition: left .2s, background .2s;
+      }
+      .switch.on { background: var(--green); border-color: var(--green); }
+      .switch.on::after { left: 23px; background: #fff; }
+
+      .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+      .chips::-webkit-scrollbar { display: none; }
+      .chips button {
+        flex: 0 0 auto; border: 1px solid var(--phone-line); background: var(--phone-panel);
+        color: var(--phone-ink-2); border-radius: 999px; padding: 8px 14px; min-height: 38px;
+        font-size: 13px; font-weight: 700;
+      }
+      .chips button.on { background: var(--amber); border-color: var(--amber); color: #1c1405; }
+
+      /* forms */
+      .field { margin-bottom: 12px; }
+      .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--phone-ink-2); margin-bottom: 6px; }
+      .field input, .field select {
+        width: 100%; background: var(--phone-panel); border: 1px solid var(--phone-line);
+        border-radius: 12px; color: var(--phone-ink); padding: 11px 13px; font-size: 14.5px; min-height: 46px;
+      }
+      .field input:focus, .field select:focus { outline: 2px solid var(--amber); outline-offset: 0; border-color: transparent; }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+      /* cash */
+      .cash-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--phone-line); }
+      .cash-row:last-child { border-bottom: 0; }
+      .cash-row .d { font-size: 13.5px; font-weight: 700; }
+      .cash-row .t { font-size: 11.5px; color: var(--phone-ink-2); margin-top: 2px; }
+      .cash-row .val { font-weight: 800; font-size: 14px; white-space: nowrap; }
+      .val.in { color: #5fd598; } .val.out { color: #ff8a8a; }
+      .bars { display: flex; align-items: flex-end; gap: 8px; height: 92px; padding-top: 8px; }
+      .bars .bcol { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+      .bars .bar { width: 100%; max-width: 30px; border-radius: 6px 6px 3px 3px; background: var(--phone-panel-2); }
+      .bars .bar.hot { background: var(--amber); }
+      .bars .bl { font-size: 10.5px; color: var(--phone-ink-2); font-weight: 700; }
+
+      .alert {
+        display: flex; gap: 10px; align-items: flex-start;
+        background: #3a1414; border: 1px solid #5c2323; color: #ffc9c9;
+        border-radius: 14px; padding: 12px 13px; font-size: 13px; line-height: 1.45; margin-bottom: 14px;
+      }
+      .alert.amber { background: #3a2a08; border-color: #5c430a; color: #ffe1a1; }
+      .alert.green { background: #0f2f1e; border-color: #1d5c3a; color: #b9ecd2; }
+      .alert svg { flex: 0 0 18px; margin-top: 1px; }
+
+      .empty { text-align: center; padding: 30px 18px; color: var(--phone-ink-2); font-size: 14px; line-height: 1.55; }
+      .empty .big { font-size: 34px; margin-bottom: 8px; display: block; }
+
+      .promo-banner {
+        border-radius: 16px; padding: 15px; margin-bottom: 14px;
+        background: linear-gradient(120deg, #7a4b00, #b96f04 55%, #e8930c);
+        color: #fff8ec;
+      }
+      .promo-banner .t { font-family: "Sora", sans-serif; font-weight: 800; font-size: 16px; }
+      .promo-banner .d { font-size: 13px; opacity: .92; margin-top: 3px; line-height: 1.45; }
+
+      .total-box { border-top: 1px dashed var(--phone-line); margin-top: 12px; padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+      .total-box .tr { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--phone-ink-2); }
+      .total-box .tr.grand { font-size: 16.5px; color: var(--phone-ink); font-weight: 800; }
+      .total-box .tr .free { color: #5fd598; font-weight: 800; }
+
+      .lock-wrap { text-align: center; padding: 14px 4px 4px; }
+      .lock-wrap .ring {
+        width: 74px; height: 74px; border-radius: 50%; margin: 6px auto 14px;
+        background: var(--phone-panel-2); border: 1px solid var(--phone-line);
+        display: grid; place-items: center; color: var(--amber);
+      }
+      .lock-wrap h3 { font-family: "Sora", sans-serif; font-size: 17px; margin: 0 0 7px; }
+      .lock-wrap p { color: var(--phone-ink-2); font-size: 13.5px; line-height: 1.55; margin: 0 auto 16px; max-width: 30ch; }
+
+      /* toast */
+      .toast {
+        position: fixed; left: 50%; bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, calc(100% + 48px)); z-index: 60;
+        pointer-events: none; visibility: hidden;
+        background: #1c1915; color: #f5f1e8; border: 1px solid #4a4234;
+        border-radius: 16px; padding: 13px 16px; width: min(430px, calc(100vw - 28px));
+        box-shadow: 0 18px 44px rgba(0,0,0,.4);
+        display: flex; gap: 12px; align-items: center;
+        transition: transform .35s cubic-bezier(.2,.9,.3,1.1), visibility 0s linear .4s;
+      }
+      .toast.show { transform: translate(-50%, 0); pointer-events: auto; visibility: visible; transition: transform .35s cubic-bezier(.2,.9,.3,1.1); }
+      .toast .tic { width: 38px; height: 38px; border-radius: 11px; background: var(--amber); color: #1c1405; display: grid; place-items: center; flex: 0 0 38px; }
+      .toast .tt { font-weight: 800; font-size: 14px; }
+      .toast .td { font-size: 12.5px; color: #a89f8d; margin-top: 1px; line-height: 1.4; }
+      .toast button {
+        margin-left: auto; flex: 0 0 auto; background: var(--amber); color: #1c1405; border: 0;
+        border-radius: 10px; font-weight: 800; font-size: 13px; padding: 9px 13px; min-height: 40px;
+      }
+      @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="stage">
+
+        <div class="phone-col">
+          <div class="app-switch" role="tablist" aria-label="Alternar entre os aplicativos">
+            <button type="button" id="switchBar" role="tab">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/></svg>
+              App do Bar
+              <span class="badge" id="barBadge" hidden>0</span>
+            </button>
+            <button type="button" id="switchClient" role="tab">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.7 8.5a2 2 0 0 1-2 1.5H8.6a2 2 0 0 1-2-1.6L4 3H2"/><circle cx="9" cy="21" r="1.6"/><circle cx="17" cy="21" r="1.6"/></svg>
+              App do Cliente
+              <span class="badge" id="clientBadge" hidden>0</span>
+            </button>
+          </div>
+
+          <div class="phone" aria-label="Celular com o aplicativo">
+            <div class="screen">
+              <div class="statusbar">
+                <span class="num" id="clock">21:47</span>
+                <span class="sicons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2.5" width="3" height="9.5" rx="1"/><rect x="13" y="0" width="3" height="12" rx="1" opacity=".35"/></svg>
+                  <svg width="22" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="20" height="11" rx="3" stroke="currentColor" opacity=".5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1.6" fill="currentColor"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity=".5"/></svg>
+                </span>
+              </div>
+              <div class="notch" aria-hidden="true"></div>
+              <div id="appRoot"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <span class="tic" id="toastIcon"></span>
+      <span><span class="tt" id="toastTitle"></span><br /><span class="td" id="toastDesc"></span></span>
+      <button type="button" id="toastBtn" hidden></button>
+    </div>
+
+    <script>
+      "use strict";
+      var BRL = function (v) {
+        return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      };
+      var STATUSES = ["Recebido", "Preparando", "Pronto", "Entregue"];
+      var BAIRROS = ["Centro", "Jardim América", "Vila Nova", "Alto da Serra"];
+      var CATS = [
+        { id: "cervejas", label: "Cervejas" },
+        { id: "porcoes", label: "Porções" },
+        { id: "drinks", label: "Drinks" },
+        { id: "sem", label: "Sem álcool" }
+      ];
+      var catLabel = function (id) {
+        for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i].label;
+        return id;
+      };
+      var initials = function (name) {
+        var parts = name.replace(/^(Cerveja|Chopp|Balde|Porção de|Porção|Espetinho de|Refrigerante|Água|Suco de)\s+/i, "").split(/\s+/);
+        var a = (parts[0] || "?").charAt(0);
+        var b = parts.length > 1 ? parts[parts.length - 1].charAt(0) : "";
+        return (a + b).toUpperCase();
+      };
+
+      function seed() {
+        return {
+          app: "bar",
+          barTab: "pedidos",
+          clientTab: "cardapio",
+          cat: "todas",
+          clientState: "approved", // form | waiting | approved
+          client: { name: "Rafael Souza", phone: "(93) 99188-4567", address: "Rua Tupinambás, 456 — Centro" },
+          cart: {}, // productId -> qty
+          coupon: null,
+          couponInput: "",
+          bairro: "Centro",
+          products: [
+            { id: 1, name: "Cerveja Long Neck 355ml", cat: "cervejas", price: 8, promoPrice: null, stock: 48, available: true, sold: 132 },
+            { id: 2, name: "Chopp Artesanal 500ml", cat: "cervejas", price: 12, promoPrice: 9.6, stock: 30, available: true, sold: 98 },
+            { id: 3, name: "Balde com 5 Long Necks + Porção de Amendoim", cat: "cervejas", price: 45, promoPrice: 38, stock: 12, available: true, sold: 41 },
+            { id: 4, name: "Porção de Batata Frita com Cheddar", cat: "porcoes", price: 24, promoPrice: null, stock: 15, available: true, sold: 87 },
+            { id: 5, name: "Calabresa Acebolada", cat: "porcoes", price: 28, promoPrice: null, stock: 4, available: true, sold: 76 },
+            { id: 6, name: "Espetinho de Frango (un.)", cat: "porcoes", price: 12, promoPrice: null, stock: 22, available: true, sold: 64 },
+            { id: 7, name: "Caipirinha de Limão", cat: "drinks", price: 15, promoPrice: 12, stock: 18, available: true, sold: 59 },
+            { id: 8, name: "Gin Tônica", cat: "drinks", price: 24, promoPrice: null, stock: 9, available: true, sold: 33 },
+            { id: 9, name: "Refrigerante Lata 350ml", cat: "sem", price: 6, promoPrice: null, stock: 60, available: true, sold: 110 },
+            { id: 10, name: "Água Mineral 500ml", cat: "sem", price: 4, promoPrice: null, stock: 3, available: true, sold: 45 }
+          ],
+          nextProductId: 11,
+          orders: [
+            { id: 102, client: "Marcos T.", phone: "(93) 99122-3344", bairro: "Centro", status: 1, time: "21:12", discount: 0, flash: false, mine: false,
+              items: [ { pid: 2, name: "Chopp Artesanal 500ml", qty: 2, price: 9.6 }, { pid: 5, name: "Calabresa Acebolada", qty: 1, price: 28 } ] },
+            { id: 103, client: "Juliana P.", phone: "(93) 98877-1020", bairro: "Jardim América", status: 0, time: "21:31", discount: 0, flash: false, mine: false,
+              items: [ { pid: 1, name: "Cerveja Long Neck 355ml", qty: 4, price: 8 }, { pid: 4, name: "Porção de Batata Frita com Cheddar", qty: 1, price: 24 } ] }
+          ],
+          nextOrderId: 104,
+          clients: [
+            { name: "Rafael Souza", phone: "(93) 99188-4567", address: "Rua Tupinambás, 456 — Centro", status: "liberado" },
+            { name: "Carlos Menezes", phone: "(93) 99145-2210", address: "Rua das Flores, 123 — Centro", status: "pendente" },
+            { name: "Marcos T.", phone: "(93) 99122-3344", address: "Av. Central, 890 — Centro", status: "liberado" },
+            { name: "Juliana P.", phone: "(93) 98877-1020", address: "Rua Girassol, 45 — Jardim América", status: "liberado" }
+          ],
+          history: [
+            { id: 98, time: "Ontem, 20:42", total: 36, items: [ { pid: 7, name: "Caipirinha de Limão", qty: 2, price: 12 }, { pid: 6, name: "Espetinho de Frango (un.)", qty: 1, price: 12 } ], discount: 0 }
+          ],
+          cash: [
+            { desc: "Pedido #103 — Juliana P.", detail: "Pix • hoje, 21:31", value: 56, type: "in", auto: false },
+            { desc: "Pedido #102 — Marcos T.", detail: "Dinheiro • hoje, 21:12", value: 47.2, type: "in", auto: false },
+            { desc: "Venda no balcão", detail: "Dinheiro • hoje, 20:58", value: 36, type: "in", auto: false },
+            { desc: "Fornecedor de bebidas", detail: "Pix • hoje, 18:20", value: -420, type: "out", auto: false },
+            { desc: "Gelo e limão", detail: "Dinheiro • hoje, 17:05", value: -38, type: "out", auto: false },
+            { desc: "Vendas do dia (mesas)", detail: "Hoje, até 21:00", value: 684.5, type: "in", auto: false }
+          ],
+          week: [ { d: "Sex", v: 412 }, { d: "Sáb", v: 690 }, { d: "Dom", v: 355 }, { d: "Seg", v: 208 }, { d: "Ter", v: 264 }, { d: "Qua", v: 391 }, { d: "Hoje", v: 0 } ],
+          promos: [
+            { id: 1, title: "Happy Hour", desc: "Seg a sex, 17h às 20h — chopp e caipirinha com 20% de desconto", active: true },
+            { id: 2, title: "Combo do Balde", desc: "Balde com 5 long necks + amendoim por R$ 38,00", active: true },
+            { id: 3, title: "Quarta da Porção", desc: "Porções com 15% de desconto às quartas", active: false }
+          ],
+          barBadge: 0,
+          clientBadge: 0,
+          lastOrderId: null,
+          cashFlash: false
+        };
+      }
+
+      var S = seed();
+
+      /* ---------- helpers ---------- */
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function prod(id) { for (var i = 0; i < S.products.length; i++) if (S.products[i].id === id) return S.products[i]; return null; }
+      function effPrice(p) { return p.promoPrice != null ? p.promoPrice : p.price; }
+      function orderTotal(o) {
+        var t = 0; o.items.forEach(function (it) { t += it.price * it.qty; });
+        return t - (o.discount || 0);
+      }
+      function cartCount() { var n = 0; for (var k in S.cart) n += S.cart[k]; return n; }
+      function cartSubtotal() { var t = 0; for (var k in S.cart) { var p = prod(+k); if (p) t += effPrice(p) * S.cart[k]; } return t; }
+      function nowTime() {
+        var d = new Date();
+        return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+      }
+      function daySales() {
+        var t = 0; S.cash.forEach(function (c) { if (c.type === "in") t += c.value; });
+        return t;
+      }
+      function lowStock() { return S.products.filter(function (p) { return p.available && p.stock <= 5; }); }
+      function waURL(phone, text) {
+        var digits = String(phone || "").replace(/\D/g, "");
+        if (digits.length <= 11) digits = "55" + digits;
+        return "https://wa.me/" + digits + (text ? "?text=" + encodeURIComponent(text) : "");
+      }
+
+      /* ---------- toast ---------- */
+      var toastTimer = null;
+      function toast(title, desc, btnLabel, btnFn, iconSvg) {
+        $("toastTitle").textContent = title;
+        $("toastDesc").textContent = desc || "";
+        $("toastIcon").innerHTML = iconSvg || '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+        var b = $("toastBtn");
+        if (btnLabel) { b.hidden = false; b.textContent = btnLabel; b.onclick = function () { hideToast(); btnFn && btnFn(); }; }
+        else { b.hidden = true; b.onclick = null; }
+        $("toast").classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(hideToast, 6500);
+      }
+      function hideToast() { $("toast").classList.remove("show"); }
+
+
+      var IC = {
+        bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+        box: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+        wallet: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
+        users: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        tag: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.9 21.1 11.4a2 2 0 0 1 0 2.8l-7.1 7.1a2 2 0 0 1-2.8 0L2.7 12.8A2 2 0 0 1 2.1 11.4V4.9a2 2 0 0 1 2-2h6.5a2 2 0 0 1 2 2Z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>',
+        orders: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>',
+        cart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h15l-1.7 8.5a2 2 0 0 1-2 1.5H8.6a2 2 0 0 1-2-1.6L4 3H2"/><circle cx="9" cy="21" r="1.6"/><circle cx="17" cy="21" r="1.6"/></svg>',
+        menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+        user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+        warn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18.4-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-2.6Z"/><path d="M12 9v4M12 17h.01"/></svg>',
+        check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+        pin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+        lock: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+        clock: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+        whats: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>'
+      };
+
+      function stepperHTML(status) {
+        var h = '<div class="stepper">';
+        STATUSES.forEach(function (s, i) {
+          var cls = i < status ? "done" : (i === status ? (status === 3 ? "done" : "now") : "");
+          h += '<div class="st ' + cls + '"><span class="dot">' + (i < status || status === 3 ? IC.check : "") + '</span><div class="lb">' + s + "</div></div>";
+        });
+        return h + "</div>";
+      }
+      function statusPill(status) {
+        var map = [
+          '<span class="pill amber">Novo pedido</span>',
+          '<span class="pill blue">Preparando</span>',
+          '<span class="pill green">Pronto</span>',
+          '<span class="pill">Entregue</span>'
+        ];
+        return map[status];
+      }
+      function orderItemsHTML(o) {
+        var h = '<div class="order-items">';
+        o.items.forEach(function (it) {
+          h += '<div class="oi"><span><b>' + it.qty + "×</b> " + esc(it.name) + '</span><span class="num">' + BRL(it.price * it.qty) + "</span></div>";
+        });
+        if (o.discount) h += '<div class="oi"><span>Cupom de desconto</span><span class="num">− ' + BRL(o.discount) + "</span></div>";
+        h += '<div class="oi"><span><b>Total</b></span><span class="num"><b>' + BRL(orderTotal(o)) + "</b></span></div>";
+        return h + "</div>";
+      }
+
+      /* ================= BAR APP ================= */
+      function barHeader(sub) {
+        return '<div class="app-head"><div class="bar-name"><span class="mark">' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14l-1.5 8.5a5.5 5.5 0 0 1-11 0L5 3Z"/><path d="M12 17v3M8.5 22h7"/></svg>' +
+          '</span>Bar do Zé</div><div class="sub"><span class="open-dot"></span>' + esc(sub) + "</div></div>";
+      }
+
+      function barPedidos() {
+        var active = S.orders.filter(function (o) { return o.status < 3; });
+        var todayCount = S.orders.length + 14;
+        var h = barHeader("Painel do bar • aberto até 23h");
+        h += '<div class="app-body">';
+        h += '<div class="stat-row">' +
+          '<div class="stat hl"><div class="v num">' + BRL(daySales()) + '</div><div class="l">Vendas de hoje</div></div>' +
+          '<div class="stat"><div class="v num">' + todayCount + '</div><div class="l">Pedidos hoje</div></div>' +
+          '<div class="stat"><div class="v num">' + active.length + '</div><div class="l">Em andamento</div></div></div>';
+        var lows = lowStock();
+        if (lows.length) {
+          h += '<div class="alert">' + IC.warn + "<div><strong>Estoque acabando:</strong> " +
+            lows.map(function (p) { return esc(p.name) + " (" + p.stock + " un.)"; }).join(", ") + ".</div></div>";
+        }
+        h += '<h3 class="sec-title">Pedidos <small>Chegam aqui na hora, com notificação no celular do dono</small></h3>';
+        if (!S.orders.length) h += '<div class="empty">Nenhum pedido por aqui ainda.</div>';
+        S.orders.slice().reverse().forEach(function (o) {
+          h += '<article class="card' + (o.flash ? " flash" : "") + '">';
+          h += '<div class="row-between"><div><span class="strong">Pedido #' + o.id + "</span>" +
+            '<div class="muted">' + esc(o.client) + " • " + o.time + " • " + esc(o.bairro) + "</div></div>" + statusPill(o.status) + "</div>";
+          h += stepperHTML(o.status);
+          h += orderItemsHTML(o);
+          if (o.status < 3) {
+            var nextLabel = o.status === 0 ? "Aceitar e preparar" : (o.status === 1 ? "Marcar como pronto" : "Saiu para entrega — concluir");
+            h += '<button class="btn ' + (o.status === 2 ? "green" : "") + '" style="margin-top:13px" data-action="advance-order" data-id="' + o.id + '">' + nextLabel + "</button>";
+          } else {
+            h += '<p class="muted" style="margin:12px 0 0">Entregue — venda lançada no fluxo de caixa.</p>';
+          }
+          h += "</article>";
+        });
+        h += "</div>";
+        return h;
+      }
+
+      function barProdutos() {
+        var h = barHeader("Produtos e estoque");
+        h += '<div class="app-body">';
+        var lows = lowStock();
+        if (lows.length) {
+          h += '<div class="alert">' + IC.warn + "<div><strong>" + lows.length + (lows.length === 1 ? " produto acabando" : " produtos acabando") + ":</strong> " +
+            lows.map(function (p) { return esc(p.name) + " — só " + p.stock + " un."; }).join("; ") + "</div></div>";
+        }
+        h += '<h3 class="sec-title">Mais vendidos</h3>';
+        var top = S.products.slice().sort(function (a, b) { return b.sold - a.sold; }).slice(0, 3);
+        h += '<div class="card" style="padding:6px 14px">';
+        top.forEach(function (p, i) {
+          h += '<div class="cash-row"><span class="d">' + (i + 1) + ". " + esc(p.name) + '</span><span class="pill amber">' + p.sold + " vendidos</span></div>";
+        });
+        h += "</div>";
+        h += '<h3 class="sec-title" style="margin-top:18px">Cardápio do bar <small>Ligou/desligou aqui, muda na hora no app do cliente. Acabou o estoque, o produto some do cardápio.</small></h3>';
+        S.products.forEach(function (p) {
+          var off = !p.available || p.stock <= 0;
+          h += '<article class="card"><div class="prod"><span class="tile c-' + p.cat + '">' + initials(p.name) + '</span>' +
+            '<div class="info"><div class="nm">' + esc(p.name) + '</div>' +
+            '<div class="pr num">' + (p.promoPrice != null ? "<s>" + BRL(p.price) + "</s>" : "") + BRL(effPrice(p)) + "</div>" +
+            '<div class="muted">' + catLabel(p.cat) + " • estoque: " + p.stock + " un." + (p.stock <= 5 && p.stock > 0 ? ' • <span style="color:#ff8a8a;font-weight:800">acabando</span>' : "") + (p.stock <= 0 ? ' • <span style="color:#ff8a8a;font-weight:800">esgotado</span>' : "") + "</div></div>" +
+            '<button class="switch' + (p.available ? " on" : "") + '" data-action="toggle-product" data-id="' + p.id + '" aria-label="Disponível no cardápio"></button></div>' +
+            '<div style="display:flex;gap:8px;margin-top:12px;align-items:center"><span class="muted" style="flex:0 0 auto">Estoque:</span>' +
+            '<span class="qty-ctl"><button data-action="stock" data-id="' + p.id + '" data-d="-1" aria-label="Diminuir estoque">−</button><span class="q num">' + p.stock + '</span><button data-action="stock" data-id="' + p.id + '" data-d="1" aria-label="Aumentar estoque">+</button></span>' +
+            (off ? '<span class="pill red" style="margin-left:auto">Fora do cardápio</span>' : '<span class="pill green" style="margin-left:auto">No cardápio</span>') +
+            "</div></article>";
+        });
+        h += '<h3 class="sec-title" style="margin-top:20px">Cadastrar produto</h3>';
+        h += '<div class="card"><div class="field"><label for="np-name">Nome do produto</label><input id="np-name" type="text" placeholder="Ex.: Torre de Chopp 2L" /></div>' +
+          '<div class="form-grid"><div class="field"><label for="np-price">Preço (R$)</label><input id="np-price" type="number" min="0" step="0.5" placeholder="25,00" /></div>' +
+          '<div class="field"><label for="np-stock">Estoque (un.)</label><input id="np-stock" type="number" min="0" step="1" placeholder="10" /></div></div>' +
+          '<div class="field"><label for="np-cat">Categoria</label><select id="np-cat">' +
+          CATS.map(function (c) { return '<option value="' + c.id + '">' + c.label + "</option>"; }).join("") + "</select></div>" +
+          '<button class="btn" data-action="add-product">Adicionar ao cardápio</button></div>';
+        h += "</div>";
+        return h;
+      }
+
+      function barCaixa() {
+        var ins = 0, outs = 0;
+        S.cash.forEach(function (c) { if (c.type === "in") ins += c.value; else outs += Math.abs(c.value); });
+        var saldo = ins - outs;
+        var max = Math.max.apply(null, S.week.map(function (w) { return w.v; }).concat([daySales(), 1]));
+        var h = barHeader("Fluxo de caixa");
+        h += '<div class="app-body">';
+        h += '<div class="stat-row" style="grid-template-columns:1fr 1fr">' +
+          '<div class="stat hl"><div class="v num">' + BRL(saldo) + '</div><div class="l">Saldo do dia</div></div>' +
+          '<div class="stat"><div class="v num">' + BRL(daySales()) + '</div><div class="l">Vendas de hoje</div></div></div>';
+        h += '<div class="stat-row" style="grid-template-columns:1fr 1fr">' +
+          '<div class="stat"><div class="v num" style="color:#5fd598">+ ' + BRL(ins) + '</div><div class="l">Entradas de hoje</div></div>' +
+          '<div class="stat"><div class="v num" style="color:#ff8a8a">− ' + BRL(outs) + '</div><div class="l">Saídas de hoje</div></div></div>';
+        if (S.cashFlash) h += '<div class="alert green">' + IC.check.replace('width="13" height="13"', 'width="18" height="18"') + "<div><strong>Venda nova no caixa!</strong> O pedido entregue acabou de entrar nas entradas de hoje.</div></div>";
+        h += '<h3 class="sec-title">Vendas da semana</h3><div class="card"><div class="bars">';
+        S.week.forEach(function (w) {
+          var v = w.d === "Hoje" ? daySales() : w.v;
+          var pct = Math.max(6, Math.round(v / max * 100));
+          h += '<div class="bcol"><span class="muted num" style="font-size:10.5px">' + Math.round(v) + '</span><div class="bar' + (w.d === "Hoje" ? " hot" : "") + '" style="height:' + pct + '%"></div><span class="bl">' + w.d + "</span></div>";
+        });
+        h += "</div></div>";
+        h += '<h3 class="sec-title" style="margin-top:18px">Movimentações de hoje</h3><div class="card" style="padding:4px 14px">';
+        S.cash.forEach(function (c) {
+          h += '<div class="cash-row"><div><div class="d">' + esc(c.desc) + '</div><div class="t">' + esc(c.detail) + '</div></div>' +
+            '<span class="val num ' + c.type + '">' + (c.type === "in" ? "+ " : "− ") + BRL(Math.abs(c.value)) + "</span></div>";
+        });
+        h += "</div>";
+        h += '<h3 class="sec-title" style="margin-top:18px">Lançar movimentação</h3><div class="card">' +
+          '<div class="field"><label for="cf-desc">Descrição</label><input id="cf-desc" type="text" placeholder="Ex.: Compra de gelo" /></div>' +
+          '<div class="form-grid"><div class="field"><label for="cf-value">Valor (R$)</label><input id="cf-value" type="number" min="0" step="0.5" placeholder="50,00" /></div>' +
+          '<div class="field"><label for="cf-type">Tipo</label><select id="cf-type"><option value="out">Saída</option><option value="in">Entrada</option></select></div></div>' +
+          '<button class="btn" data-action="add-cash">Lançar no caixa</button></div>';
+        h += "</div>";
+        return h;
+      }
+
+      function barClientes() {
+        var pend = S.clients.filter(function (c) { return c.status === "pendente"; });
+        var lib = S.clients.filter(function (c) { return c.status === "liberado"; });
+        var h = barHeader("Clientes");
+        h += '<div class="app-body">';
+        h += '<h3 class="sec-title">Cadastros aguardando liberação <small>Quem se cadastra no app do cliente aparece aqui — e o bar também é avisado no WhatsApp</small></h3>';
+        if (!pend.length) h += '<div class="card"><p class="muted" style="margin:0">Nenhum cadastro pendente no momento.</p></div>';
+        pend.forEach(function (c) {
+          var isMine = S.client && c.name === S.client.name;
+          h += '<article class="card' + (isMine ? " flash" : "") + '"><div class="row-between"><div><span class="strong">' + esc(c.name) + "</span>" +
+            '<div class="muted">' + esc(c.phone) + '</div><div class="muted" style="display:flex;gap:5px;align-items:flex-start;margin-top:3px">' + IC.pin + "<span>" + esc(c.address) + "</span></div></div>" +
+            '<span class="pill amber">Pendente</span></div>' +
+            '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn green" style="flex:1" data-action="approve-client" data-name="' + esc(c.name) + '">Liberar acesso</button>' +
+            '<a class="btn whats icon-only" href="' + waURL(c.phone, "Olá, " + c.name.split(" ")[0] + "! Aqui é do Bar do Zé. Recebemos seu cadastro no app.") + '" target="_blank" rel="noopener" aria-label="Mandar mensagem no WhatsApp para ' + esc(c.name) + '" title="Mandar mensagem no WhatsApp">' + IC.whats + '</a>' +
+            '<button class="btn ghost small" style="align-self:center" data-action="reject-client" data-name="' + esc(c.name) + '">Recusar</button></div></article>';
+        });
+        h += '<h3 class="sec-title" style="margin-top:20px">Clientes liberados</h3>';
+        if (!lib.length) h += '<div class="card"><p class="muted" style="margin:0">Nenhum cliente liberado ainda.</p></div>';
+        lib.forEach(function (c) {
+          h += '<article class="card"><div class="row-between"><div><span class="strong">' + esc(c.name) + '</span><div class="muted">' + esc(c.phone) + '</div><div class="muted">' + esc(c.address) + '</div></div><span class="pill green">Liberado</span></div>' +
+            '<a class="btn whats" style="margin-top:12px" href="' + waURL(c.phone, "Olá, " + c.name.split(" ")[0] + "! Aqui é do Bar do Zé.") + '" target="_blank" rel="noopener">' + IC.whats + ' Mandar mensagem no WhatsApp</a></article>';
+        });
+        h += "</div>";
+        return h;
+      }
+
+      function barAjustes() {
+        var h = barHeader("Promoções e combos");
+        h += '<div class="app-body">';
+        h += '<h3 class="sec-title">Promoções e combos <small>Promoção ativa aparece em destaque no app do cliente</small></h3>';
+        S.promos.forEach(function (p) {
+          h += '<article class="card"><div class="row-between"><div style="flex:1"><span class="strong">' + esc(p.title) + '</span><div class="muted">' + esc(p.desc) + "</div></div>" +
+            '<button class="switch' + (p.active ? " on" : "") + '" data-action="toggle-promo" data-id="' + p.id + '" aria-label="Promoção ativa"></button></div></article>';
+        });
+        h += "</div>";
+        return h;
+      }
+
+      var BAR_TABS = [
+        { id: "pedidos", label: "Pedidos", icon: "orders" },
+        { id: "produtos", label: "Produtos", icon: "box" },
+        { id: "caixa", label: "Caixa", icon: "wallet" },
+        { id: "clientes", label: "Clientes", icon: "users" },
+        { id: "ajustes", label: "Promoções", icon: "tag" }
+      ];
+      function renderBar() {
+        var body = S.barTab === "pedidos" ? barPedidos() : S.barTab === "produtos" ? barProdutos() : S.barTab === "caixa" ? barCaixa() : S.barTab === "clientes" ? barClientes() : barAjustes();
+        var pendCount = S.clients.filter(function (c) { return c.status === "pendente"; }).length;
+        var tabs = BAR_TABS.map(function (t) {
+          var badge = "";
+          if (t.id === "pedidos" && S.barBadge > 0) badge = '<span class="tb-badge">' + S.barBadge + "</span>";
+          if (t.id === "clientes" && pendCount > 0) badge = '<span class="tb-badge">' + pendCount + "</span>";
+          return '<button type="button" class="' + (S.barTab === t.id ? "on" : "") + '" data-action="bar-tab" data-tab="' + t.id + '">' + IC[t.icon] + "<span>" + t.label + "</span>" + badge + "</button>";
+        }).join("");
+        return body + '<nav class="tabbar cols-5">' + tabs + "</nav>";
+      }
+
+      /* ================= CLIENT APP ================= */
+      function clientHeader(sub) {
+        return '<div class="app-head"><div class="bar-name"><span class="mark">' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14l-1.5 8.5a5.5 5.5 0 0 1-11 0L5 3Z"/><path d="M12 17v3M8.5 22h7"/></svg>' +
+          '</span>Bar do Zé</div><div class="sub"><span class="open-dot"></span>' + esc(sub) + "</div></div>";
+      }
+
+      function clientLocked() {
+        var h = clientHeader("Cardápio e pedidos • aberto até 23h");
+        h += '<div class="app-body">';
+        if (S.clientState === "form") {
+          h += '<div class="lock-wrap"><span class="ring">' + IC.lock + '</span>' +
+            "<h3>Faça seu cadastro para pedir</h3>" +
+            "<p>Preencha seus dados uma única vez. O cadastro vai direto para o bar, que libera seu acesso — aí o cardápio abre para você.</p></div>";
+          h += '<div class="field"><label for="rg-name">Seu nome</label><input id="rg-name" type="text" value="Rafael Souza" autocomplete="name" /></div>';
+          h += '<div class="field"><label for="rg-phone">Telefone / WhatsApp</label><input id="rg-phone" type="tel" value="(93) 99188-4567" autocomplete="tel" /></div>';
+          h += '<div class="field"><label for="rg-address">Endereço de entrega</label><input id="rg-address" type="text" value="Rua Tupinambás, 456" /></div>';
+          h += '<div class="field"><label for="rg-bairro">Bairro</label><select id="rg-bairro">' +
+            BAIRROS.map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + "</option>"; }).join("") + "</select></div>";
+          h += '<button class="btn" data-action="register">Enviar cadastro</button>';
+          h += '<p class="muted" style="text-align:center;margin-top:12px">O bar recebe seu cadastro no app e no WhatsApp dele.</p>';
+        } else {
+          h += '<div class="lock-wrap"><span class="ring">' + IC.clock + '</span>' +
+            "<h3>Cadastro enviado!</h3>" +
+            "<p>Oi, " + esc(S.client.name.split(" ")[0]) + "! Seu cadastro já está no app do bar e foi avisado no WhatsApp dele. Assim que o bar liberar, o cardápio abre aqui automaticamente.</p></div>";
+          h += '<div class="card"><div class="row-between"><div><span class="strong">' + esc(S.client.name) + '</span><div class="muted">' + esc(S.client.phone) + '</div><div class="muted">' + esc(S.client.address) + "</div></div>" +
+            '<span class="pill amber">Aguardando liberação</span></div></div>';
+          h += '<button class="btn" data-action="goto-bar-clients">Ver meu cadastro no App do Bar</button>';
+        }
+        h += "</div>";
+        return h;
+      }
+
+      function clientCardapio() {
+        var h = clientHeader("Cardápio • entrega nos bairros atendidos");
+        h += '<div class="app-body">';
+        var hh = S.promos.filter(function (p) { return p.active; })[0];
+        if (hh) h += '<div class="promo-banner"><div class="t">' + esc(hh.title) + '</div><div class="d">' + esc(hh.desc) + "</div></div>";
+        var chips = [{ id: "todas", label: "Tudo" }].concat(CATS);
+        h += '<div class="chips">' + chips.map(function (c) {
+          return '<button type="button" class="' + (S.cat === c.id ? "on" : "") + '" data-action="cat" data-cat="' + c.id + '">' + c.label + "</button>";
+        }).join("") + "</div>";
+        var list = S.products.filter(function (p) { return p.available && p.stock > 0 && (S.cat === "todas" || p.cat === S.cat); });
+        if (!list.length) h += '<div class="empty">Nenhum produto disponível nesta categoria agora.</div>';
+        list.forEach(function (p) {
+          var q = S.cart[p.id] || 0;
+          h += '<article class="card"><div class="prod"><span class="tile c-' + p.cat + '">' + initials(p.name) + '</span>' +
+            '<div class="info"><div class="nm">' + esc(p.name) + "</div>" +
+            '<div class="muted">' + catLabel(p.cat) + (p.promoPrice != null ? ' • <span style="color:#ffc95e;font-weight:800">em promoção</span>' : "") + "</div>" +
+            '<div class="pr num">' + (p.promoPrice != null ? "<s>" + BRL(p.price) + "</s>" : "") + BRL(effPrice(p)) + "</div></div>" +
+            '<span class="qty-ctl">' + (q > 0 ? '<button data-action="cart-dec" data-id="' + p.id + '" aria-label="Tirar um">−</button><span class="q num">' + q + "</span>" : "") +
+            '<button class="plus" data-action="cart-inc" data-id="' + p.id + '" aria-label="Adicionar">+</button></span></div></article>';
+        });
+        if (cartCount() > 0) {
+          h += '<button class="btn" data-action="goto-cart" style="margin-top:4px">Ver carrinho • ' + cartCount() + (cartCount() === 1 ? " item • " : " itens • ") + BRL(cartSubtotal()) + "</button>";
+        }
+        h += "</div>";
+        return h;
+      }
+
+      function clientCarrinho() {
+        var h = clientHeader("Seu carrinho");
+        h += '<div class="app-body">';
+        var ids = Object.keys(S.cart).filter(function (k) { return S.cart[k] > 0; });
+        if (!ids.length) {
+          h += '<div class="empty"><span class="big">' + IC.cart.replace('width="20" height="20"', 'width="38" height="38"') + "</span>Seu carrinho está vazio.<br />Volte ao cardápio e escolha o que vai pedir.</div>";
+          h += '<button class="btn ghost" data-action="client-tab" data-tab="cardapio">Ver o cardápio</button>';
+        } else {
+          ids.forEach(function (k) {
+            var p = prod(+k); if (!p) return;
+            h += '<article class="card"><div class="prod"><span class="tile c-' + p.cat + '">' + initials(p.name) + '</span>' +
+              '<div class="info"><div class="nm">' + esc(p.name) + '</div><div class="pr num">' + BRL(effPrice(p) * S.cart[k]) + '</div><div class="muted">' + BRL(effPrice(p)) + " cada</div></div>" +
+              '<span class="qty-ctl"><button data-action="cart-dec" data-id="' + p.id + '" aria-label="Tirar um">−</button><span class="q num">' + S.cart[k] + '</span><button class="plus" data-action="cart-inc" data-id="' + p.id + '" aria-label="Adicionar mais um">+</button></span></div></article>';
+          });
+          h += '<div class="field" style="margin-top:16px"><label for="cp-code">Cupom de desconto</label>' +
+            '<div style="display:flex;gap:8px"><input id="cp-code" type="text" placeholder="Ex.: BEMVINDO10" value="' + esc(S.couponInput) + '" style="flex:1;background:var(--phone-panel);border:1px solid var(--phone-line);border-radius:12px;color:var(--phone-ink);padding:11px 13px;font-size:14.5px;min-height:46px;text-transform:uppercase" />' +
+            '<button class="btn small" data-action="apply-coupon" style="align-self:center">Aplicar</button></div>' +
+            (S.coupon ? '<p class="muted" style="color:#5fd598;font-weight:700;margin:8px 0 0">Cupom BEMVINDO10 aplicado: 10% de desconto.</p>' : '<p class="muted" style="margin:8px 0 0">Dica do modelo: use BEMVINDO10 e ganhe 10% off.</p>') + "</div>";
+          h += '<div class="field"><label for="ck-bairro">Bairro de entrega</label><select id="ck-bairro">' +
+            BAIRROS.map(function (b) { return '<option value="' + esc(b) + '"' + (S.bairro === b ? " selected" : "") + ">" + esc(b) + "</option>"; }).join("") + "</select></div>";
+          var sub = cartSubtotal();
+          var discount = S.coupon ? Math.round(sub * 0.10 * 100) / 100 : 0;
+          h += '<div class="card"><div class="total-box" style="border:0;margin:0;padding:0">' +
+            '<div class="tr"><span>Subtotal</span><span class="num">' + BRL(sub) + "</span></div>" +
+            (discount ? '<div class="tr"><span>Cupom BEMVINDO10 (−10%)</span><span class="num free">− ' + BRL(discount) + "</span></div>" : "") +
+            '<div class="tr"><span>Entrega</span><span>a combinar com o bar</span></div>' +
+            '<div class="tr grand"><span>Total</span><span class="num">' + BRL(sub - discount) + "</span></div></div></div>";
+          h += '<button class="btn green" data-action="place-order">Fazer pedido • ' + BRL(sub - discount) + "</button>";
+          h += '<p class="muted" style="text-align:center;margin-top:11px">O pedido chega na hora no app do bar, com notificação.</p>';
+        }
+        h += "</div>";
+        return h;
+      }
+
+      function clientPedidos() {
+        var h = clientHeader("Meus pedidos");
+        h += '<div class="app-body">';
+        var mine = S.orders.filter(function (o) { return o.mine; });
+        var active = mine.filter(function (o) { return o.status < 3; });
+        var done = mine.filter(function (o) { return o.status >= 3; });
+        h += '<h3 class="sec-title">Acompanhar pedido</h3>';
+        if (!active.length && !done.length && !S.history.length) {
+          h += '<div class="empty">Você ainda não fez nenhum pedido.</div>';
+        }
+        active.forEach(function (o) {
+          h += '<article class="card' + (o.flash ? " flash" : "") + '"><div class="row-between"><div><span class="strong">Pedido #' + o.id + '</span><div class="muted">Hoje, ' + o.time + " • " + esc(o.bairro) + "</div></div>" + statusPill(o.status) + "</div>" +
+            stepperHTML(o.status) + orderItemsHTML(o) +
+            '<p class="muted" style="margin:12px 0 0">Atualiza sozinho conforme o bar avança o preparo.</p></article>';
+        });
+        done.forEach(function (o) {
+          h += '<article class="card"><div class="row-between"><div><span class="strong">Pedido #' + o.id + '</span><div class="muted">Hoje, ' + o.time + "</div></div>" + statusPill(3) + "</div>" +
+            orderItemsHTML(o) +
+            '<button class="btn ghost" style="margin-top:13px" data-action="reorder" data-id="' + o.id + '">Pedir de novo</button></article>';
+        });
+        if (S.history.length) {
+          h += '<h3 class="sec-title" style="margin-top:20px">Histórico</h3>';
+          S.history.forEach(function (o) {
+            h += '<article class="card"><div class="row-between"><div><span class="strong">Pedido #' + o.id + '</span><div class="muted">' + esc(o.time) + '</div></div><span class="pill">Entregue</span></div>' +
+              '<div class="order-items">' + o.items.map(function (it) {
+                return '<div class="oi"><span><b>' + it.qty + "×</b> " + esc(it.name) + '</span><span class="num">' + BRL(it.price * it.qty) + "</span></div>";
+              }).join("") +
+              '<div class="oi"><span><b>Total</b></span><span class="num"><b>' + BRL(o.total) + "</b></span></div></div>" +
+              '<button class="btn ghost" style="margin-top:13px" data-action="reorder" data-id="' + o.id + '">Pedir de novo</button></article>';
+          });
+        }
+        h += "</div>";
+        return h;
+      }
+
+      function clientPerfil() {
+        var h = clientHeader("Meu perfil");
+        h += '<div class="app-body">';
+        h += '<article class="card"><div class="row-between"><div><span class="strong" style="font-size:16px">' + esc(S.client.name) + '</span>' +
+          '<div class="muted" style="margin-top:4px">' + esc(S.client.phone) + '</div>' +
+          '<div class="muted" style="display:flex;gap:5px;align-items:flex-start;margin-top:3px">' + IC.pin + "<span>" + esc(S.client.address) + "</span></div></div>" +
+          '<span class="pill green">Acesso liberado</span></div></article>';
+        h += '<article class="card"><span class="strong">Endereço de entrega</span><p class="muted" style="margin:6px 0 0">' + esc(S.client.address) + " — bairro " + esc(S.bairro) + ". A entrega é combinada direto com o bar.</p></article>";
+        h += '<article class="card"><span class="strong">Fale com o bar</span><p class="muted" style="margin:6px 0 10px">Dúvida sobre um pedido? Chame o bar no WhatsApp.</p>' +
+          '<a class="btn ghost" style="text-decoration:none" href="https://wa.me/5593992084808?text=Ol%C3%A1!%20Fiz%20um%20pedido%20pelo%20app%20do%20Bar%20do%20Z%C3%A9." target="_blank" rel="noopener">Chamar no WhatsApp do bar</a></article>';
+        h += '<article class="card"><span class="strong">Testar o fluxo de cadastro</span><p class="muted" style="margin:6px 0 10px">Veja como um cliente novo se cadastra: o app volta para a tela de cadastro, o cadastro cai em Clientes no App do Bar e só libera depois que o bar aprovar.</p>' +
+          '<button class="btn ghost" data-action="test-signup">Refazer o cadastro do zero</button></article>';
+        h += "</div>";
+        return h;
+      }
+
+      var CLIENT_TABS = [
+        { id: "cardapio", label: "Cardápio", icon: "menu" },
+        { id: "carrinho", label: "Carrinho", icon: "cart" },
+        { id: "pedidos", label: "Pedidos", icon: "orders" },
+        { id: "perfil", label: "Perfil", icon: "user" }
+      ];
+      function renderClient() {
+        if (S.clientState !== "approved") return clientLocked();
+        var body = S.clientTab === "cardapio" ? clientCardapio() : S.clientTab === "carrinho" ? clientCarrinho() : S.clientTab === "pedidos" ? clientPedidos() : clientPerfil();
+        var tabs = CLIENT_TABS.map(function (t) {
+          var badge = "";
+          if (t.id === "carrinho" && cartCount() > 0) badge = '<span class="tb-badge">' + cartCount() + "</span>";
+          if (t.id === "pedidos" && S.clientBadge > 0) badge = '<span class="tb-badge">' + S.clientBadge + "</span>";
+          return '<button type="button" class="' + (S.clientTab === t.id ? "on" : "") + '" data-action="client-tab" data-tab="' + t.id + '">' + IC[t.icon] + "<span>" + t.label + "</span>" + badge + "</button>";
+        }).join("");
+        return body + '<nav class="tabbar cols-4">' + tabs + "</nav>";
+      }
+
+      /* ---------- render root ---------- */
+      function render() {
+        $("appRoot").innerHTML = S.app === "bar" ? renderBar() : renderClient();
+        $("switchBar").classList.toggle("on", S.app === "bar");
+        $("switchClient").classList.toggle("on", S.app === "cliente");
+        var bb = $("barBadge");
+        bb.hidden = S.barBadge <= 0;
+        bb.textContent = S.barBadge;
+        bb.classList.toggle("pulse", S.barBadge > 0);
+        var cb = $("clientBadge");
+        cb.hidden = S.clientBadge <= 0;
+        cb.textContent = S.clientBadge;
+        var bairroSel = $("ck-bairro");
+        if (bairroSel) bairroSel.addEventListener("change", function () { S.bairro = bairroSel.value; render(); });
+      }
+
+      function setApp(app, tab) {
+        S.app = app;
+        if (app === "bar") {
+          if (tab) S.barTab = tab;
+          if (S.barTab === "pedidos") S.barBadge = 0;
+        } else {
+          if (tab) S.clientTab = tab;
+          if (S.clientTab === "pedidos") S.clientBadge = 0;
+        }
+        render();
+      }
+
+      /* ---------- actions ---------- */
+      document.addEventListener("click", function (ev) {
+        var el = ev.target.closest("[data-action]");
+        if (!el) return;
+        var a = el.getAttribute("data-action");
+
+        if (a === "bar-tab") { S.barTab = el.getAttribute("data-tab"); if (S.barTab === "pedidos") S.barBadge = 0; render(); }
+        if (a === "client-tab") { S.clientTab = el.getAttribute("data-tab"); if (S.clientTab === "pedidos") S.clientBadge = 0; render(); }
+
+        if (a === "register") {
+          var name = ($("rg-name").value || "").trim();
+          var phone = ($("rg-phone").value || "").trim();
+          var addr = ($("rg-address").value || "").trim();
+          var bairro = $("rg-bairro").value;
+          if (!name || !phone || !addr) { toast("Faltam dados", "Preencha nome, telefone e endereço para enviar o cadastro."); return; }
+          S.client = { name: name, phone: phone, address: addr + " — " + bairro };
+          S.bairro = bairro;
+          S.clientState = "waiting";
+          S.clients.unshift({ name: name, phone: phone, address: S.client.address, status: "pendente" });
+          S.barBadge += 1;
+          render();
+          toast("Cadastro enviado ao bar", "Ele apareceu em Clientes no App do Bar — e o bar também foi avisado no WhatsApp.", "Ver no App do Bar", function () { setApp("bar", "clientes"); }, IC.bell);
+        }
+
+        if (a === "goto-bar-clients") setApp("bar", "clientes");
+
+        if (a === "test-signup") {
+          if (S.client) S.clients = S.clients.filter(function (c) { return c.name !== S.client.name; });
+          S.client = null;
+          S.clientState = "form";
+          S.cart = {}; S.coupon = null; S.couponInput = "";
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        if (a === "approve-client") {
+          var nm = el.getAttribute("data-name");
+          S.clients.forEach(function (c) { if (c.name === nm) c.status = "liberado"; });
+          if (S.client && nm === S.client.name) {
+            S.clientState = "approved";
+            S.clientTab = "cardapio";
+            S.clientBadge = 0;
+            if (S.barBadge > 0) S.barBadge -= 1;
+            render();
+            toast("Acesso liberado!", nm + " já pode ver o cardápio e pedir no App do Cliente.", "Ver App do Cliente", function () { setApp("cliente", "cardapio"); }, IC.check.replace('width="13" height="13"', 'width="20" height="20"'));
+          } else { render(); }
+        }
+        if (a === "reject-client") {
+          var nm2 = el.getAttribute("data-name");
+          S.clients = S.clients.filter(function (c) { return c.name !== nm2; });
+          if (S.barBadge > 0) S.barBadge -= 1;
+          render();
+        }
+
+        if (a === "cat") { S.cat = el.getAttribute("data-cat"); render(); }
+
+        if (a === "cart-inc") {
+          var p1 = prod(+el.getAttribute("data-id"));
+          var cur = S.cart[p1.id] || 0;
+          if (cur >= p1.stock) { toast("Estoque no limite", "Só há " + p1.stock + " un. de " + p1.name + " no bar."); return; }
+          S.cart[p1.id] = cur + 1; render();
+        }
+        if (a === "cart-dec") {
+          var id2 = +el.getAttribute("data-id");
+          S.cart[id2] = (S.cart[id2] || 0) - 1;
+          if (S.cart[id2] <= 0) delete S.cart[id2];
+          render();
+        }
+        if (a === "goto-cart") { S.clientTab = "carrinho"; render(); }
+
+        if (a === "apply-coupon") {
+          var code = (($("cp-code").value || "").trim().toUpperCase());
+          S.couponInput = code;
+          if (code === "BEMVINDO10") { S.coupon = code; render(); toast("Cupom aplicado", "10% de desconto neste pedido."); }
+          else { S.coupon = null; render(); toast("Cupom não encontrado", "Confira o código e tente de novo. No modelo, vale o BEMVINDO10."); }
+        }
+
+        if (a === "place-order") {
+          var ids = Object.keys(S.cart).filter(function (k) { return S.cart[k] > 0; });
+          if (!ids.length) return;
+          var sub = cartSubtotal();
+          var discount = S.coupon ? Math.round(sub * 0.10 * 100) / 100 : 0;
+          var items = ids.map(function (k) {
+            var p = prod(+k);
+            return { pid: p.id, name: p.name, qty: S.cart[k], price: effPrice(p) };
+          });
+          items.forEach(function (it) { var p = prod(it.pid); p.stock -= it.qty; p.sold += it.qty; });
+          var order = {
+            id: S.nextOrderId++, client: S.client.name, phone: S.client.phone, bairro: S.bairro,
+            status: 0, time: nowTime(), discount: discount, flash: true, mine: true, items: items
+          };
+          S.orders.push(order);
+          S.lastOrderId = order.id;
+          S.cart = {}; S.coupon = null; S.couponInput = "";
+          S.clientTab = "pedidos";
+          S.barBadge += 1;
+          render();
+          setTimeout(function () { order.flash = false; }, 2000);
+          toast("Pedido #" + order.id + " enviado ao bar!", "Ele chegou agora no App do Bar, com notificação. Acompanhe o preparo por aqui.", "Ver no App do Bar", function () { setApp("bar", "pedidos"); }, IC.bell);
+        }
+
+        if (a === "advance-order") {
+          var oid = +el.getAttribute("data-id");
+          var o = null;
+          S.orders.forEach(function (x) { if (x.id === oid) o = x; });
+          if (!o) return;
+          o.status += 1;
+          if (o.status >= 3) {
+            o.status = 3;
+            S.cash.unshift({ desc: "Pedido #" + o.id + " — " + o.client, detail: "App do cliente • hoje, " + nowTime(), value: orderTotal(o), type: "in", auto: true });
+            S.cashFlash = true;
+            if (o.mine) {
+              S.clientBadge += 1;
+              render();
+              toast("Pedido entregue!", "A venda de " + BRL(orderTotal(o)) + " caiu no fluxo de caixa do bar.", "Ver o caixa", function () { setApp("bar", "caixa"); }, IC.wallet);
+              return;
+            }
+          } else if (o.mine) {
+            S.clientBadge += 1;
+            render();
+            toast("Status atualizado no seu pedido", "O bar marcou o pedido #" + o.id + " como: " + STATUSES[o.status] + ". Veja no App do Cliente.", "Ver meu pedido", function () { setApp("cliente", "pedidos"); }, IC.bell);
+            return;
+          }
+          render();
+        }
+
+        if (a === "reorder") {
+          var src = null;
+          var rid = +el.getAttribute("data-id");
+          S.orders.forEach(function (x) { if (x.id === rid) src = x; });
+          if (!src) S.history.forEach(function (x) { if (x.id === rid) src = x; });
+          if (!src) return;
+          var added = 0;
+          src.items.forEach(function (it) {
+            var p = prod(it.pid);
+            if (p && p.available && p.stock > 0) {
+              var want = Math.min(it.qty, p.stock);
+              S.cart[p.id] = Math.min((S.cart[p.id] || 0) + want, p.stock);
+              added++;
+            }
+          });
+          if (added) { S.clientTab = "carrinho"; render(); toast("Pedido no carrinho", "Os itens disponíveis foram adicionados. É só confirmar."); }
+          else { render(); toast("Itens indisponíveis", "Esses produtos estão fora do cardápio no momento."); }
+        }
+
+        if (a === "toggle-product") {
+          var p2 = prod(+el.getAttribute("data-id"));
+          p2.available = !p2.available;
+          render();
+          if (!p2.available) toast("Produto fora do cardápio", p2.name + " não aparece mais para os clientes.");
+        }
+        if (a === "stock") {
+          var p3 = prod(+el.getAttribute("data-id"));
+          p3.stock = Math.max(0, p3.stock + (+el.getAttribute("data-d")));
+          render();
+        }
+        if (a === "add-product") {
+          var nm3 = ($("np-name").value || "").trim();
+          var price = parseFloat(($("np-price").value || "").replace(",", "."));
+          var stock = parseInt($("np-stock").value || "0", 10);
+          var cat = $("np-cat").value;
+          if (!nm3 || isNaN(price) || price <= 0) { toast("Confira o produto", "Dê um nome e um preço válido para cadastrar."); return; }
+          S.products.push({ id: S.nextProductId++, name: nm3, cat: cat, price: price, promoPrice: null, stock: isNaN(stock) ? 0 : stock, available: true, sold: 0 });
+          render();
+          toast("Produto cadastrado", nm3 + " já aparece no cardápio do cliente.");
+        }
+
+        if (a === "add-cash") {
+          var desc = ($("cf-desc").value || "").trim();
+          var val = parseFloat(($("cf-value").value || "").replace(",", "."));
+          var type = $("cf-type").value;
+          if (!desc || isNaN(val) || val <= 0) { toast("Confira o lançamento", "Dê uma descrição e um valor válido."); return; }
+          S.cashFlash = false;
+          S.cash.unshift({ desc: desc, detail: "Lançamento manual • hoje, " + nowTime(), value: val, type: type, auto: false });
+          render();
+        }
+
+        if (a === "toggle-promo") {
+          var pid = +el.getAttribute("data-id");
+          S.promos.forEach(function (p) { if (p.id === pid) p.active = !p.active; });
+          render();
+        }
+      });
+
+      $("switchBar").addEventListener("click", function () { setApp("bar"); });
+      $("switchClient").addEventListener("click", function () { setApp("cliente"); });
+
+      function tickClock() { $("clock").textContent = nowTime(); }
+      tickClock();
+      setInterval(tickClock, 20000);
+      render();
+    </script>
+  </body>
+</html>
